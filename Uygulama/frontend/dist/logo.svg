@@ -1,0 +1,3 @@
+<svg viewBox="0 0 44 44" xmlns="http://www.w3.org/2000/svg">
+<defs><path id="p" d="M20 15C15 8 14 1 22 1C29 1 34 5 37 9C29 7 25 12 20 15Z"/></defs>
+<use href="#p" fill="#fa5e84"/><use href="#p" fill="#ff9c40" transform="rotate(51.43 22 22)"/><use href="#p" fill="#f9d045" transform="rotate(102.86 22 22)"/><use href="#p" fill="#12c796" transform="rotate(154.29 22 22)"/><use href="#p" fill="#1ab2f3" transform="rotate(205.72 22 22)"/><use href="#p" fill="#6150e8" transform="rotate(257.15 22 22)"/><use href="#p" fill="#b553e0" transform="rotate(308.58 22 22)"/></svg>

@@ -1,0 +1,11 @@
+{
+  "configs/inference.json": "a0074faf5040602a6e913ab5a078d1ad729978e37a83544c6e4e6e705aebe3d6",
+  "inference.py": "8b8674e88032158bb586d82988bec5ee11940cee7a320055b1c70597372be391",
+  "metrics/equal_pass_validation.csv": "d571f640d546f95cb6daed5a9acee272e58b3c94940ec3d3417a74f5cfc7a02d",
+  "metrics/history.csv": "0c90db04383056decc1a02480acc2644f2ded1f9cbb253aad86c319add917d11",
+  "metrics/runtime.json": "b70470a0c29b30a9f5902e92b6209c515f4622ebd3a81e42221b42d2f565e041",
+  "metrics/test.json": "50578bf3b0957763bba5bb1516f700d16ca6b42733ecaea44a64814950bae465",
+  "models/A.keras": "57e21aa41910b50ab15350d7dcebf25538e5119ccb3c0d0314e10dfa9b6db9a8",
+  "models/B.keras": "b7cd46ff137860bfde51e2b35b8b73f42fa41f528fef8308fe4d16acaaead72d",
+  "models/C.keras": "f264f12356d266f43bcde4624be9c410ed5b44bfc8db95be436d983d9cf4e198"
+}

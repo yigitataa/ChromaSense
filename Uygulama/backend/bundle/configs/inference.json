@@ -1,0 +1,35 @@
+{
+  "signature": "60f1af1f8db6cf8cdf5c1cb26d55c2f7b5d855da79fff99c3f8160d7990a4560",
+  "winner": "C",
+  "models": {
+    "A": {
+      "epoch": 1,
+      "sha256": "95780bac52db1aad9cf6bce45cea9b8a026d2478c9d7b2c52beb470b173a0466",
+      "size": 256,
+      "normal_de00": 11.44937909835577,
+      "flip_de00": 11.432090076088905,
+      "flip": true,
+      "validation_de00": 11.432090076088905
+    },
+    "B": {
+      "epoch": 1,
+      "sha256": "c5dd3d6727709f8e2d9d63ae63d7ef9366f34fc4b7d283546c081a84ae3eefba",
+      "size": 256,
+      "normal_de00": 10.314209502398969,
+      "flip_de00": 10.298768305838108,
+      "flip": true,
+      "validation_de00": 10.298768305838108
+    },
+    "C": {
+      "epoch": 2,
+      "sha256": "ab7983ea3dc1cb2d47d8be5ee52b414c813f1ff1461a39bc42ac02dc27fe6e73",
+      "size": 256,
+      "normal_de00": 8.69873762267828,
+      "flip_de00": 8.673556518673896,
+      "flip": true,
+      "validation_de00": 8.673556518673896
+    }
+  },
+  "tta_completed": true,
+  "criterion": "validation mean unhinted CIEDE2000"
+}
