@@ -26,7 +26,7 @@ Eğitilmiş üç model ve derlenmiş React arayüzü bu depoda bulunur. Node.js,
 2. **EfficientNetB3 + Attention (C)** ile başlayın. Ayırıcıyı sürükleyerek gri girdiyi ve tahmini karşılaştırın.
 3. **Karşılaştır** sekmesinde aynı fotoğrafı CNN Autoencoder (A), U-Net (B) ve C ile inceleyin.
 4. Stüdyoya dönün. **Renk ipuçları** altında bir renk seçip fotoğrafta ilgili nesnenin içine tıklayın. En fazla 10 nokta ekleyebilirsiniz.
-5. **Bölge uyumu** ile komşu alanlardaki renk geçişlerini, **Doygunluk** ile renk yoğunluğunu ayarlayın. Bölge uyumu yüzdesine tıklayarak etkiyi kapatıp yeniden açabilirsiniz.
+5. **Bölge uyumu** ile komşu alanlardaki renk geçişlerini, **Doygunluk** ile renk yoğunluğunu ayarlayın. Bölge uyumu yüzdesine tıklayarak etkiyi kapatıp yeniden açabilirsiniz. **Fark eşiği** 20 ile başlar. Taşma varsa düşürün. Renkli asıl varsa ΔE00, siyah beyazda parlaklık ve doku farkı kullanılır. İpucu etkisi gölgelerde ve parlak alanlarda azalır.
 6. **PNG olarak indir** düğmesine basın.
 
 Renkler model tahminidir. Bir fotoğrafın özgün renkleri gri görüntüden kesin olarak belirlenemez. **Renk hata haritası** yalnızca renkli bir kaynak yüklendiğinde kullanılabilir.

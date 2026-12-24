@@ -24,6 +24,7 @@ from starlette.requests import ClientDisconnect
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .bundle import inference as engine
+from .boundary import MAP_SIZE
 from .render import colorize, luminance, small
 
 register_heif_opener()
@@ -84,7 +85,9 @@ class Hint(BaseModel):
 class Options(BaseModel):
     model_config = ConfigDict(extra="forbid")
     key: Literal["A", "B", "C"] = "C"
-    coherence: float = Field(default=0., ge=0, le=1)
+    # Legacy V2 requests omit coherence. The studio always sends a number.
+    coherence: float | None = Field(default=None, ge=0, le=1)
+    threshold: float | None = Field(default=None, ge=1, le=35)
     saturation: float = Field(default=1., ge=0, le=2)
     hints: list[Hint] = Field(default_factory=list, max_length=10)
     mode: Literal["source", "preview", "error", "export"] = "preview"
@@ -115,7 +118,7 @@ def has_color(rgb):
 def heatmap(reference, prediction):
     # Use a common display scale and evaluate only the visible image.
     ref = reference.copy()
-    ref.thumbnail((800, 800), Image.Resampling.LANCZOS)
+    ref.thumbnail((MAP_SIZE, MAP_SIZE), Image.Resampling.LANCZOS)
     pred = prediction.resize(ref.size, Image.Resampling.LANCZOS)
     def lab(im):
         return engine.to_lab(np.asarray(im, dtype=np.float32) / 255.).numpy()
@@ -138,7 +141,8 @@ def process(raw, opt):
         raise HTTPException(422, "Fotoğraf okunamadı. JPG, PNG, WebP veya HEIC deneyin.")
     width, height = rgb.size
     meta = {"X-Width":str(width), "X-Height":str(height)}
-    # Only grayscale information enters the model. Colors are used for reference metrics only.
+    # Only grayscale and explicit hints enter the model. The optional region
+    # guard uses the reference separately, after prediction.
     gray = luminance(rgb)
     if opt.mode != "export":
         gray = small(gray)
@@ -146,9 +150,12 @@ def process(raw, opt):
         meta["X-Reference"] = "1" if has_color(rgb) else "0"
         result = gray
     else:
+        reference = None
+        if opt.threshold is not None and opt.hints and has_color(rgb):
+            reference = rgb
         if opt.mode != "error":
             del rgb
-        result = colorize(gray, opt)
+        result = colorize(gray, opt, reference)
         if opt.mode == "error":
             if not has_color(rgb):
                 raise HTTPException(422, "Renk hatası için renkli bir kaynak gerekli.")

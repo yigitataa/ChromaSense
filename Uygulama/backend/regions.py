@@ -37,39 +37,68 @@ def _consensus(gray, texture, ab):
     return mean * (1 + gain[..., None])
 
 
-def _paint(gray, texture, colors, seeds):
-    """Spread a hint over short paths that avoid luminance and texture edges."""
+def _hint_field(gray, texture, seeds):
+    """Return local hint colors and a mask with a finite, feathered boundary."""
     index = np.arange(gray.size, dtype=np.int32).reshape(gray.shape)
     start, end, costs = [], [], []
-    for lines, light, detail in ((index, gray, texture), (index.T, gray.T, texture.T)):
-        start.append(lines[:-1].ravel())
-        end.append(lines[1:].ravel())
-        costs.append((1 + (np.diff(light, axis=0) / 5)**2
-                      + (np.diff(detail, axis=0) / 6)**2).ravel())
+    # Diagonal paths avoid diamond-shaped patches on smooth surfaces.
+    for a, b, step in (
+        (np.s_[:-1, :], np.s_[1:, :], 1),
+        (np.s_[:, :-1], np.s_[:, 1:], 1),
+        (np.s_[:-1, :-1], np.s_[1:, 1:], 2**.5),
+        (np.s_[:-1, 1:], np.s_[1:, :-1], 2**.5),
+    ):
+        start.append(index[a].ravel())
+        end.append(index[b].ravel())
+        costs.append((step + ((gray[a] - gray[b]) / 5)**2
+                      + ((texture[a] - texture[b]) / 6)**2).ravel())
     graph = csr_matrix((np.concatenate(costs), (np.concatenate(start), np.concatenate(end))),
                        shape=(gray.size, gray.size))
-    mix = np.zeros_like(colors)
+    mix = np.zeros((*gray.shape, 2), dtype=np.float32)
     total = np.zeros_like(gray)
     influence = np.zeros_like(gray)
+    # Costs include at least one unit per step on the 256 px model grid.
+    # Even a completely flat surface must stop accepting color at a distance.
+    radius = 48
     for (y, x), color in seeds.items():
-        distance = dijkstra(graph, directed=False, indices=index[y, x], limit=160)
+        distance = dijkstra(graph, directed=False, indices=index[y, x], limit=radius)
         distance = distance.reshape(gray.shape).astype(np.float32)
-        weight = np.exp(-(distance/65)**1.6 - ((gray-gray[y,x])/48)**2
-                        - ((texture-texture[y,x])/27)**2)
+        t = np.clip((radius - distance) / (radius - 10), 0, 1)
+        weight = t*t*(3 - 2*t) * np.exp(-((gray-gray[y,x])/48)**2
+                                        - ((texture-texture[y,x])/27)**2)
         # Nearby marks should dominate more distant marks of a different hue.
         vote = (weight / (1 + distance/10))**2
         mix += vote[..., None] * color
         total += vote
         influence = np.maximum(influence, weight)
-    target = mix / np.maximum(total[..., None], 1e-12)
-    return colors + .88 * influence[..., None] * (target - colors)
+    return mix / np.maximum(total[..., None], 1e-12), influence[..., None]
+
+
+def _features(gray):
+    gray = np.asarray(gray, dtype=np.float32)
+    smooth = gaussian_filter(gray, .7)
+    variance = gaussian_filter(gray**2, 2.5) - gaussian_filter(gray, 2.5)**2
+    return smooth, np.sqrt(np.maximum(variance, 0))
 
 
 def refine(gray, ab, seeds):
     """Full-strength target, independent of UI sliders. Inputs are never modified."""
-    gray = np.asarray(gray, dtype=np.float32)
-    smooth = gaussian_filter(gray, .7)
-    variance = gaussian_filter(gray**2, 2.5) - gaussian_filter(gray, 2.5)**2
-    texture = np.sqrt(np.maximum(variance, 0))
+    smooth, texture = _features(gray)
     colors = _consensus(smooth, texture, ab)
-    return _paint(smooth, texture, colors, seeds) if seeds else colors
+    if not seeds:
+        return colors
+    paint, mask = _hint_field(smooth, texture, seeds)
+    return colors + .88 * mask * (paint - colors)
+
+
+def localize(gray, automatic, hinted, seeds):
+    """Gate both slider endpoints, including the network's global response."""
+    base, target = automatic
+    smooth, texture = _features(gray)
+    paint, mask = _hint_field(smooth, texture, seeds)
+    # Anchor the center to the chosen chroma so the model's 5x5 input
+    # patch does not show as a square. With coherence off, fade out sooner.
+    anchored = hinted + mask**4 * (paint - hinted)
+    local = base + mask**2 * (anchored - base)
+    guided = anchored + .88 * (paint - anchored)
+    return local, target + mask * (guided - target)
