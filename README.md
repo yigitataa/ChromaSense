@@ -65,3 +65,14 @@ cd ChromaSense
 | 8792 bağlantı noktası meşgul | Önceki ChromaSense penceresinde çalışan sunucuyu **Ctrl+C** ile kapatıp yeniden deneyin. |
 | Dosya bütünlüğü hatası | ZIP’i yeniden indirip boş bir klasöre çıkarın. Farklı sürümlerin dosyalarını karıştırmayın. |
 | Fotoğraf okunamıyor | Tek kareli JPG, PNG, WebP veya HEIC kullanın. Sınırlar 35 MiB, 50 megapiksel ve uzun kenarda 16.000 pikseldir. |
+
+## 5. Geliştirme ve eğitim
+
+[Frontend kaynakları](Uygulama/frontend/src) React ve TypeScript ile yazılmıştır. Node.js 22.12 veya üzeriyle `Uygulama/frontend` dizininde `npm ci` ve ardından `npm run build` çalıştırın. Bu işlem `dist` klasörünü yeniler. Canlı önizleme için uygulama açıkken `npm run dev` çalıştırın.
+
+[Python testlerini](Uygulama/tests) ilk kurulumdan sonra `Uygulama` dizininde çalıştırın.
+
+- macOS için `.venv/bin/python -m unittest discover -s tests`
+- Windows PowerShell için `.\.venv\Scripts\python.exe -m unittest discover -s tests`
+
+[Model eğitim notebook’unu](Uygulama/ChromaSense_V2.ipynb) Google Colab’da açıp ilk hücredeki yönergeleri izleyebilirsiniz.
